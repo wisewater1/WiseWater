@@ -41,7 +41,7 @@ func main() {
 	appName := fmt.Sprintf("%s v%s", core.Name, core.Version)
 	appBuild := fmt.Sprintf("(built for %s %s with %s)", runtime.GOOS, runtime.GOARCH, runtime.Version())
 
-	fmt.Printf("%s %s [type '%s' for a list of commands]\n\n", tui.Bold(appName), tui.Dim(appBuild), tui.Bold("help"))
+	fmt.Printf("%s\n", core.StartupBanner(tui.Bold(appName), tui.Dim(appBuild)))
 
 	// Load all modules
 	modules.LoadModules(sess)

@@ -31,3 +31,13 @@ func TestBannerAuthor(t *testing.T) {
 		t.Fatalf("expected '%s', got '%s'", "Simone 'evilsocket' Margaritelli", Author)
 	}
 }
+
+func TestStartupBanner(t *testing.T) {
+	banner := StartupBanner("WiseWater v2.41.5", "(built for windows amd64 with go1.24.11)")
+	if banner == "" {
+		t.Fatal("expected startup banner to be populated")
+	}
+	if !regexp.MustCompile(`WiseWater`).MatchString(banner) {
+		t.Fatalf("expected startup banner to contain WiseWater, got %q", banner)
+	}
+}
