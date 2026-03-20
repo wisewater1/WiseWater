@@ -39,7 +39,7 @@ func (mod *UpdateModule) Name() string {
 }
 
 func (mod *UpdateModule) Description() string {
-	return "A module to check for bettercap's updates."
+	return "A module to check for upstream Bettercap updates."
 }
 
 func (mod *UpdateModule) Author() string {
@@ -83,15 +83,15 @@ func (mod *UpdateModule) Start() error {
 
 		mod.Info("checking latest stable release ...")
 
-		if releases, _, err := mod.client.Repositories.ListReleases(context.Background(), "bettercap", "bettercap", nil); err == nil {
+		if releases, _, err := mod.client.Repositories.ListReleases(context.Background(), core.UpstreamRepoOwner, core.UpstreamRepoName, nil); err == nil {
 			latest := releases[0]
 			if mod.versionToNum(core.Version) < mod.versionToNum(*latest.TagName) {
 				mod.Session.Events.Add("update.available", latest)
 			} else {
-				mod.Info("you are running %s which is the latest stable version.", tui.Bold(core.Version))
+				mod.Info("you are running %s, which matches the latest upstream %s stable version.", tui.Bold(core.Version), tui.Bold(core.UpstreamName))
 			}
 		} else {
-			mod.Error("error while fetching latest release info from GitHub: %s", err)
+			mod.Error("error while fetching latest %s release info from GitHub: %s", core.UpstreamName, err)
 		}
 	})
 }

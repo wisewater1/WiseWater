@@ -1,0 +1,237 @@
+<div class="container-fluid bluetooth-page">
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm bg-dark text-light summary-card">
+        <div class="card-body">
+          <div class="btn-toolbar mb-3">
+            <button class="btn btn-sm btn-warning mr-2 mb-2" (click)="run('bt.backend doctor')">
+              <i class="fas fa-stethoscope"></i> Doctor
+            </button>
+            <button class="btn btn-sm btn-secondary mr-2 mb-2" (click)="run('bt.br on')">
+              <i class="fas fa-broadcast-tower"></i> Scan BR/EDR
+            </button>
+            <button class="btn btn-sm btn-secondary mr-2 mb-2" (click)="run('bt.le on')">
+              <i class="fas fa-satellite-dish"></i> Scan LE
+            </button>
+            <button class="btn btn-sm btn-secondary mr-2 mb-2" (click)="run('bt.plugin list')">
+              <i class="fas fa-puzzle-piece"></i> Refresh Plugins
+            </button>
+            <button class="btn btn-sm btn-secondary mb-2" (click)="run('bt.android collect')">
+              <i class="fab fa-android"></i> Collect BTSnoop
+            </button>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+              <h4 class="mb-1">Bluetooth Backend</h4>
+              <p class="text-muted mb-0">
+                {{ bluetooth.backend?.name || 'bluing' }}
+                on {{ bluetooth.backend?.platform || 'unknown' }}
+              </p>
+            </div>
+            <span class="badge" [class.badge-success]="bluetooth.backend?.available" [class.badge-danger]="!bluetooth.backend?.available">
+              {{ bluetooth.backend?.available ? 'available' : 'unavailable' }}
+            </span>
+          </div>
+          <div class="reason text-warning mt-2" *ngIf="bluetooth.backend?.reason">
+            {{ bluetooth.backend.reason }}
+          </div>
+          <div class="caps mt-3" *ngIf="bluetooth.backend?.capabilities?.length">
+            <span class="badge badge-secondary mr-2 mb-2" *ngFor="let capability of bluetooth.backend.capabilities">
+              {{ capability.name }}: {{ capability.available ? 'on' : 'off' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-3">
+    <div class="col-12">
+      <ngb-tabset>
+        <ngb-tab title="BR/EDR">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>MAC</th>
+                  <th>Name</th>
+                  <th>Vendor</th>
+                  <th>Class</th>
+                  <th>RSSI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let dev of bluetooth.br_devices">
+                  <td>{{ dev.mac }}</td>
+                  <td>{{ dev.name || '-' }}</td>
+                  <td>{{ dev.vendor || '-' }}</td>
+                  <td>{{ dev.class || '-' }}</td>
+                  <td>{{ dev.rssi || '-' }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.br_devices || bluetooth.br_devices.length === 0">
+                  <td colspan="5" class="text-muted">No BR/EDR devices collected.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="LE">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>MAC</th>
+                  <th>Name</th>
+                  <th>Vendor</th>
+                  <th>Type</th>
+                  <th>RSSI</th>
+                  <th>Flags</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let dev of bluetooth.le_devices">
+                  <td>{{ dev.mac }}</td>
+                  <td>{{ dev.name || '-' }}</td>
+                  <td>{{ dev.vendor || '-' }}</td>
+                  <td>{{ dev.address_type || '-' }}</td>
+                  <td>{{ dev.rssi || '-' }}</td>
+                  <td>{{ dev.flags || '-' }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.le_devices || bluetooth.le_devices.length === 0">
+                  <td colspan="6" class="text-muted">No LE devices collected.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="Profiles">
+          <ng-template ngbTabContent>
+            <div class="profile-card card bg-dark text-light mt-3" *ngFor="let profile of bluetooth.gatt_profiles">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <h5 class="mb-1">{{ profile.address }}</h5>
+                  <span class="text-muted">{{ profile.source }}</span>
+                </div>
+                <div *ngFor="let service of profile.services" class="service-row">
+                  <div class="font-weight-bold">{{ service.uuid }} <span class="text-muted">{{ service.name }}</span></div>
+                  <div class="char-row text-muted" *ngFor="let ch of service.characteristics">
+                    {{ ch.uuid }} {{ ch.name }} <span *ngIf="ch.properties?.length">[{{ ch.properties.join(', ') }}]</span>
+                  </div>
+                </div>
+                <div class="text-muted" *ngIf="!profile.services || profile.services.length === 0">No services captured.</div>
+              </div>
+            </div>
+            <div *ngIf="!bluetooth.gatt_profiles || bluetooth.gatt_profiles.length === 0" class="text-muted mt-3">
+              No GATT profiles captured.
+            </div>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="Controllers">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Transport</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ctrl of bluetooth.controllers">
+                  <td>{{ ctrl.id }}</td>
+                  <td>{{ ctrl.name }}</td>
+                  <td>{{ ctrl.address }}</td>
+                  <td>{{ ctrl.transport || '-' }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.controllers || bluetooth.controllers.length === 0">
+                  <td colspan="4" class="text-muted">No controllers reported.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="Sniffers">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Started</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let stream of bluetooth.sniffers">
+                  <td>{{ stream.id }}</td>
+                  <td>{{ stream.type }}</td>
+                  <td>{{ stream.status }}</td>
+                  <td>{{ stream.started_at }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.sniffers || bluetooth.sniffers.length === 0">
+                  <td colspan="4" class="text-muted">No active stream sessions.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="Android">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Source</th>
+                  <th>File</th>
+                  <th>Collected</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let capture of bluetooth.android_captures">
+                  <td>{{ capture.id }}</td>
+                  <td>{{ capture.source || '-' }}</td>
+                  <td>{{ capture.file || '-' }}</td>
+                  <td>{{ capture.collected_at }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.android_captures || bluetooth.android_captures.length === 0">
+                  <td colspan="4" class="text-muted">No Android captures collected.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+
+        <ngb-tab title="Plugins">
+          <ng-template ngbTabContent>
+            <table class="table table-dark table-sm table-striped mt-3">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Version</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let plugin of bluetooth.plugins">
+                  <td>{{ plugin.name }}</td>
+                  <td>{{ plugin.version || '-' }}</td>
+                  <td>{{ plugin.description || '-' }}</td>
+                </tr>
+                <tr *ngIf="!bluetooth.plugins || bluetooth.plugins.length === 0">
+                  <td colspan="3" class="text-muted">No backend plugins discovered.</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-template>
+        </ngb-tab>
+      </ngb-tabset>
+    </div>
+  </div>
+</div>

@@ -10,15 +10,56 @@ import (
 	"github.com/evilsocket/islazy/data"
 )
 
+type BLECharacteristic struct {
+	UUID       string      `json:"uuid"`
+	Name       string      `json:"name"`
+	Handle     uint16      `json:"handle"`
+	Properties []string    `json:"properties"`
+	Data       interface{} `json:"data"`
+}
+
+type BLEService struct {
+	UUID            string              `json:"uuid"`
+	Name            string              `json:"name"`
+	Handle          uint16              `json:"handle"`
+	EndHandle       uint16              `json:"end_handle"`
+	Characteristics []BLECharacteristic `json:"characteristics"`
+}
+
+type bleFlags struct{}
+
+func (f bleFlags) String() string {
+	return ""
+}
+
+type BLEAdvertisement struct {
+	Connectable bool
+	Flags       bleFlags
+}
+
 type BLEDevice struct {
-	LastSeen time.Time
-	Alias    string
+	LastSeen      time.Time
+	Alias         string
+	DeviceName    string
+	Vendor        string
+	RSSI          int
+	Advertisement *BLEAdvertisement
+	Services      []BLEService
 }
 
 func NewBLEDevice() *BLEDevice {
 	return &BLEDevice{
 		LastSeen: time.Now(),
+		Services: make([]BLEService, 0),
 	}
+}
+
+func (d *BLEDevice) ID() string {
+	return ""
+}
+
+func (d *BLEDevice) Name() string {
+	return d.DeviceName
 }
 
 type BLEDevNewCallback func(dev *BLEDevice)
@@ -56,5 +97,7 @@ func (b *BLE) MarshalJSON() ([]byte, error) {
 }
 
 func (b *BLE) EachDevice(cb func(mac string, d *BLEDevice)) {
-
+	for mac, dev := range b.devices {
+		cb(mac, dev)
+	}
 }

@@ -2,6 +2,7 @@ package core
 
 import (
 	"os"
+	"runtime"
 	"testing"
 
 	"github.com/evilsocket/islazy/fs"
@@ -99,6 +100,13 @@ func TestCoreExists(t *testing.T) {
 }
 
 func TestHasBinary(t *testing.T) {
+	shellBinary := "sh"
+	echoBinary := "echo"
+	if runtime.GOOS == "windows" {
+		shellBinary = "cmd.exe"
+		echoBinary = "where.exe"
+	}
+
 	tests := []struct {
 		name       string
 		executable string
@@ -106,12 +114,12 @@ func TestHasBinary(t *testing.T) {
 	}{
 		{
 			name:       "common shell",
-			executable: "sh",
+			executable: shellBinary,
 			expected:   true,
 		},
 		{
 			name:       "echo command",
-			executable: "echo",
+			executable: echoBinary,
 			expected:   true,
 		},
 		{

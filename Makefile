@@ -1,4 +1,4 @@
-TARGET   ?= bettercap
+TARGET   ?= WiseWater
 PACKAGES ?= core firewall log modules network packets session tls
 PREFIX   ?= /usr/local
 GO       ?= go
@@ -9,6 +9,12 @@ all: build
 build: resources
 	$(GO) build $(GOFLAGS) -o $(TARGET) .
 
+ui-recover:
+	cd modules/ui/web-src && python ../tools/recover_ui.py
+
+ui-build:
+	cd modules/ui/web-src && npm run build
+
 build_with_race_detector: resources
 	$(GO) build $(GOFLAGS) -race -o $(TARGET) .
 
@@ -18,8 +24,8 @@ network/manuf.go:
 	@python3 ./network/make_manuf.py
 
 install:
-	@mkdir -p $(DESTDIR)$(PREFIX)/share/bettercap/caplets
-	@cp bettercap $(DESTDIR)$(PREFIX)/bin/
+	@mkdir -p $(DESTDIR)$(PREFIX)/share/WiseWater/caplets
+	@cp $(TARGET) $(DESTDIR)$(PREFIX)/bin/
 
 docker:
 	@docker build -t bettercap:latest .
@@ -47,6 +53,6 @@ build-arm64: clean
 		.
 
 sync-arm64:
-	rsync -rvzc ./bettercap pi@10.0.0.2:/home/pi/
+	rsync -rvzc ./$(TARGET) pi@10.0.0.2:/home/pi/
 
-.PHONY: all build build_with_race_detector resources install docker test html_coverage benchmark fmt clean
+.PHONY: all build build_with_race_detector resources install docker test html_coverage benchmark fmt clean ui-recover ui-build

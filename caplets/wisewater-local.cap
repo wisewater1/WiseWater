@@ -1,0 +1,3 @@
+# Start WiseWater's local API and web UI on the default loopback ports.
+api.rest on
+ui on

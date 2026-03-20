@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/bettercap/bettercap/v2/core"
 	"github.com/bettercap/bettercap/v2/session"
 )
 
@@ -28,9 +29,9 @@ var (
 		Bits:               4096,
 		Country:            "US",
 		Locality:           "",
-		Organization:       "bettercap devteam",
-		OrganizationalUnit: "https://bettercap.org/",
-		CommonName:         "bettercap",
+		Organization:       core.Name,
+		OrganizationalUnit: core.Website,
+		CommonName:         core.Name,
 	}
 	DefaultSpoofConfig = CertConfig{
 		Bits:               4096,

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"runtime"
 
+	"github.com/bettercap/bettercap/v2/core"
 	"github.com/evilsocket/islazy/str"
 	"github.com/mitchellh/go-homedir"
 )
@@ -17,9 +18,9 @@ const (
 
 func getDefaultInstallBase() string {
 	if runtime.GOOS == "windows" {
-		return filepath.Join(os.Getenv("ALLUSERSPROFILE"), "bettercap")
+		return filepath.Join(os.Getenv("ALLUSERSPROFILE"), core.BinaryName)
 	}
-	return "/usr/local/share/bettercap/"
+	return "/usr/local/share/" + core.BinaryName + "/"
 }
 
 func getUserHomeDir() string {

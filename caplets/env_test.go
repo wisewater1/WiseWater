@@ -12,12 +12,12 @@ func TestGetDefaultInstallBase(t *testing.T) {
 	base := getDefaultInstallBase()
 
 	if runtime.GOOS == "windows" {
-		expected := filepath.Join(os.Getenv("ALLUSERSPROFILE"), "bettercap")
+		expected := filepath.Join(os.Getenv("ALLUSERSPROFILE"), "WiseWater")
 		if base != expected {
 			t.Errorf("on windows, expected %s, got %s", expected, base)
 		}
 	} else {
-		expected := "/usr/local/share/bettercap/"
+		expected := "/usr/local/share/WiseWater/"
 		if base != expected {
 			t.Errorf("on non-windows, expected %s, got %s", expected, base)
 		}

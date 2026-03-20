@@ -2,10 +2,13 @@ package ui
 
 import (
 	"context"
+	"crypto/tls"
 	"embed"
 	"fmt"
 	"io/fs"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"time"
 
 	"github.com/bettercap/bettercap/v2/session"
@@ -69,6 +72,10 @@ func (mod *UIModule) Author() string {
 func (mod *UIModule) Configure() (err error) {
 	var ip string
 	var port int
+	var apiAddress string
+	var apiPort int
+	var apiCert string
+	var apiKey string
 
 	if mod.Running() {
 		return session.ErrAlreadyStarted(mod.Name())
@@ -76,15 +83,65 @@ func (mod *UIModule) Configure() (err error) {
 		return err
 	} else if err, port = mod.IntParam("ui.port"); err != nil {
 		return err
+	} else if apiAddress, err = sessionStringParam(mod.Session, "api.rest.address"); err != nil {
+		return err
+	} else if apiPort, err = sessionIntParam(mod.Session, "api.rest.port"); err != nil {
+		return err
+	} else if apiCert, err = sessionStringParam(mod.Session, "api.rest.certificate"); err != nil {
+		return err
+	} else if apiKey, err = sessionStringParam(mod.Session, "api.rest.key"); err != nil {
+		return err
 	}
 
 	dist, _ := fs.Sub(web, "ui")
+	scheme := "http"
+	if apiCert != "" && apiKey != "" {
+		scheme = "https"
+	}
+
+	apiURL, err := url.Parse(fmt.Sprintf("%s://%s:%d", scheme, apiAddress, apiPort))
+	if err != nil {
+		return err
+	}
+
+	proxy := httputil.NewSingleHostReverseProxy(apiURL)
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if scheme == "https" {
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+	proxy.Transport = transport
+	proxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, proxyErr error) {
+		mod.Error("ui api proxy failed: %v", proxyErr)
+		http.Error(w, proxyErr.Error(), http.StatusBadGateway)
+	}
+
+	router := http.NewServeMux()
+	router.Handle("/api/", proxy)
+	router.Handle("/api", proxy)
+	router.Handle("/", http.FileServer(http.FS(dist)))
+
 	mod.server = &http.Server{
 		Addr:    fmt.Sprintf("%s:%d", ip, port),
-		Handler: http.FileServer(http.FS(dist)),
+		Handler: router,
 	}
 
 	return nil
+}
+
+func sessionStringParam(s *session.Session, name string) (string, error) {
+	if found, value := s.Env.Get(name); found {
+		return value, nil
+	}
+
+	return "", fmt.Errorf("Parameter %s does not exist.", name)
+}
+
+func sessionIntParam(s *session.Session, name string) (int, error) {
+	if err, value := s.Env.GetInt(name); err == nil {
+		return value, nil
+	}
+
+	return 0, fmt.Errorf("Parameter %s does not exist.", name)
 }
 
 func (mod *UIModule) Start() error {

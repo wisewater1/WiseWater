@@ -31,8 +31,8 @@ import (
 )
 
 const (
-	DefaultHistoryFile = "~/bettercap.history"
-	HistoryEnvVar      = "BETTERCAP_HISTORY"
+	DefaultHistoryFile = "~/wisewater.history"
+	HistoryEnvVar      = "WISEWATER_HISTORY"
 )
 
 var (
@@ -65,7 +65,7 @@ type GPS struct {
 	Separation    float64 // Geoidal separation
 }
 
-const AliasesFile = "~/bettercap.aliases"
+const AliasesFile = "~/wisewater.aliases"
 
 var aliasesFileName, _ = fs.Expand(AliasesFile)
 
@@ -77,6 +77,7 @@ type Session struct {
 	Lan       *network.LAN
 	WiFi      *network.WiFi
 	BLE       *network.BLE
+	Bluetooth *network.Bluetooth
 	HID       *network.HID
 	CAN       *network.CAN
 	Queue     *packets.Queue
@@ -85,6 +86,7 @@ type Session struct {
 	GPS       GPS
 	Modules   ModuleList
 	Aliases   *data.UnsortedKV
+	Findings  *Findings
 
 	Input            *readline.Instance
 	Prompt           Prompt
@@ -93,6 +95,7 @@ type Session struct {
 	EventsIgnoreList *EventsIgnoreList
 	UnkCmdCallback   UnknownCommandCallback
 	Firewall         firewall.FirewallManager
+	BTBackend        BluetoothBackendManager
 
 	script *Script
 }
@@ -104,11 +107,12 @@ func WithOptions(opts core.Options) (s *Session, err error) {
 	}
 
 	s = &Session{
-		Prompt:  NewPrompt(),
-		Options: opts,
-		Env:     nil,
-		Active:  false,
-		Queue:   nil,
+		Prompt:   NewPrompt(),
+		Options:  opts,
+		Env:      nil,
+		Active:   false,
+		Queue:    nil,
+		Findings: NewFindings(),
 
 		CoreHandlers:     make([]CommandHandler, 0),
 		Modules:          make([]Module, 0),
@@ -116,6 +120,8 @@ func WithOptions(opts core.Options) (s *Session, err error) {
 		EventsIgnoreList: NewEventsIgnoreList(),
 		UnkCmdCallback:   nil,
 	}
+
+	s.BTBackend = NewEmbeddedBluingBackend(s, "")
 
 	if s.Options.CpuProfile != "" {
 		f, err := os.Create(s.Options.CpuProfile)
@@ -288,6 +294,9 @@ func (s *Session) Start() error {
 		s.Events.Add("can.device.lost", dev)
 	})
 
+	s.Bluetooth = network.NewBluetooth()
+	s.Bluetooth.SetBackendStatus(s.BTBackend.Doctor())
+
 	s.HID = network.NewHID(s.Aliases, func(dev *network.HIDDevice) {
 		s.Events.Add("hid.device.new", dev)
 	}, func(dev *network.HIDDevice) {
@@ -295,8 +304,14 @@ func (s *Session) Start() error {
 	})
 
 	s.BLE = network.NewBLE(s.Aliases, func(dev *network.BLEDevice) {
+		if s.Bluetooth != nil {
+			s.Bluetooth.UpsertLEDeviceFromNative(dev.ID(), dev)
+		}
 		s.Events.Add("ble.device.new", dev)
 	}, func(dev *network.BLEDevice) {
+		if s.Bluetooth != nil {
+			s.Bluetooth.RemoveLEDevice(dev.ID())
+		}
 		s.Events.Add("ble.device.lost", dev)
 	})
 

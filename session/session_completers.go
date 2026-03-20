@@ -67,6 +67,45 @@ func (s *Session) HIDCompleter(prefix string) []string {
 	return macs
 }
 
+func (s *Session) BluetoothBRCompleter(prefix string) []string {
+	macs := []string{""}
+	if s.Bluetooth == nil {
+		return macs
+	}
+
+	for _, dev := range s.Bluetooth.BRDevices() {
+		addIfMatches(&macs, prefix, dev.MAC)
+	}
+
+	return macs
+}
+
+func (s *Session) BluetoothLECompleter(prefix string) []string {
+	macs := []string{""}
+	if s.Bluetooth == nil {
+		return macs
+	}
+
+	for _, dev := range s.Bluetooth.LEDevices() {
+		addIfMatches(&macs, prefix, dev.MAC)
+	}
+
+	return macs
+}
+
+func (s *Session) BluetoothPluginCompleter(prefix string) []string {
+	names := []string{""}
+	if s.Bluetooth == nil {
+		return names
+	}
+
+	for _, plugin := range s.Bluetooth.Plugins() {
+		addIfMatches(&names, prefix, plugin.Name)
+	}
+
+	return names
+}
+
 func (s *Session) EventsCompleter(prefix string) []string {
 	events := []string{""}
 	all := []string{
@@ -84,12 +123,26 @@ func (s *Session) EventsCompleter(prefix string) []string {
 		"wifi.client.handshake",
 		"wifi.ap.new",
 		"wifi.ap.lost",
+		"wifi.audit.finding",
+		"wifi.handshake.captured",
+		"wifi.pmkid.captured",
+		"wifi.deauth.burst",
+		"wifi.auth.anomaly",
 		"ble.device.service.discovered",
 		"ble.device.characteristic.discovered",
 		"ble.device.connected",
 		"ble.device.new",
 		"ble.device.lost",
 		"ble.connection.timeout",
+		"ble.audit.finding",
+		"ble.device.profiled",
+		"ble.pairing.anomaly",
+		"bt.br.device",
+		"bluetooth.stream.started",
+		"bluetooth.stream.log",
+		"bluetooth.stream.stderr",
+		"bluetooth.stream.stopped",
+		"bluetooth.stream.error",
 		"hid.device.new",
 		"hid.device.lost",
 		"http.spoofed-request",

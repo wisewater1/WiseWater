@@ -57,12 +57,12 @@ func TestNewC2(t *testing.T) {
 		t.Error("Expected TLS verify to be disabled by default")
 	}
 
-	if mod.settings.nick != "bettercap" {
-		t.Errorf("Expected default nick 'bettercap', got '%s'", mod.settings.nick)
+	if mod.settings.nick != "WiseWater" {
+		t.Errorf("Expected default nick 'WiseWater', got '%s'", mod.settings.nick)
 	}
 
-	if mod.settings.user != "bettercap" {
-		t.Errorf("Expected default user 'bettercap', got '%s'", mod.settings.user)
+	if mod.settings.user != "WiseWater" {
+		t.Errorf("Expected default user 'WiseWater', got '%s'", mod.settings.user)
 	}
 
 	if mod.settings.operator != "admin" {

@@ -4,7 +4,14 @@ import (
 	"github.com/bettercap/bettercap/v2/modules/any_proxy"
 	"github.com/bettercap/bettercap/v2/modules/api_rest"
 	"github.com/bettercap/bettercap/v2/modules/arp_spoof"
+	"github.com/bettercap/bettercap/v2/modules/ble_audit"
 	"github.com/bettercap/bettercap/v2/modules/ble"
+	"github.com/bettercap/bettercap/v2/modules/bt_android"
+	"github.com/bettercap/bettercap/v2/modules/bt_backend"
+	"github.com/bettercap/bettercap/v2/modules/bt_br"
+	"github.com/bettercap/bettercap/v2/modules/bt_le"
+	"github.com/bettercap/bettercap/v2/modules/bt_plugin"
+	"github.com/bettercap/bettercap/v2/modules/bt_spoof"
 	"github.com/bettercap/bettercap/v2/modules/c2"
 	"github.com/bettercap/bettercap/v2/modules/can"
 	"github.com/bettercap/bettercap/v2/modules/caplets"
@@ -32,6 +39,7 @@ import (
 	"github.com/bettercap/bettercap/v2/modules/ui"
 	"github.com/bettercap/bettercap/v2/modules/update"
 	"github.com/bettercap/bettercap/v2/modules/wifi"
+	"github.com/bettercap/bettercap/v2/modules/wifi_audit"
 	"github.com/bettercap/bettercap/v2/modules/wol"
 	"github.com/bettercap/bettercap/v2/modules/zerogod"
 
@@ -43,6 +51,13 @@ func LoadModules(sess *session.Session) {
 	sess.Register(arp_spoof.NewArpSpoofer(sess))
 	sess.Register(api_rest.NewRestAPI(sess))
 	sess.Register(ble.NewBLERecon(sess))
+	sess.Register(ble_audit.NewModule(sess))
+	sess.Register(bt_backend.NewBackend(sess))
+	sess.Register(bt_br.NewModule(sess))
+	sess.Register(bt_le.NewModule(sess))
+	sess.Register(bt_android.NewModule(sess))
+	sess.Register(bt_spoof.NewModule(sess))
+	sess.Register(bt_plugin.NewModule(sess))
 	sess.Register(can.NewCanModule(sess))
 	sess.Register(dhcp6_spoof.NewDHCP6Spoofer(sess))
 	sess.Register(net_recon.NewDiscovery(sess))
@@ -65,6 +80,7 @@ func LoadModules(sess *session.Session) {
 	sess.Register(tcp_proxy.NewTcpProxy(sess))
 	sess.Register(ticker.NewTicker(sess))
 	sess.Register(wifi.NewWiFiModule(sess))
+	sess.Register(wifi_audit.NewModule(sess))
 	sess.Register(wol.NewWOL(sess))
 	sess.Register(hid.NewHIDRecon(sess))
 	sess.Register(c2.NewC2(sess))

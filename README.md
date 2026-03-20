@@ -7,6 +7,12 @@
 </p>
 <hr/>
 
+## WiseWater
+
+WiseWater is a Bettercap-derived fork that keeps the Bettercap CLI and framework model while adding the WiseWater branding, a local same-origin UI flow on `127.0.0.1:8080`, and the custom Bluetooth and audit modules added in this repository.
+
+This repository is intended to keep tracking upstream Bettercap updates. The upstream project remains [bettercap/bettercap](https://github.com/bettercap/bettercap).
+
 <p align="center">
   <img alt="BetterCap" src="https://raw.githubusercontent.com/bettercap/media/master/logo.png" height="140" />
   <p align="center">

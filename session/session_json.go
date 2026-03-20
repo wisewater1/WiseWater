@@ -58,6 +58,7 @@ type SessionJSON struct {
 	Lan        *network.LAN      `json:"lan"`
 	WiFi       *network.WiFi     `json:"wifi"`
 	BLE        *network.BLE      `json:"ble"`
+	Bluetooth  *network.Bluetooth `json:"bluetooth"`
 	HID        *network.HID      `json:"hid"`
 	CAN        *network.CAN      `json:"can"`
 	Queue      *packets.Queue    `json:"packets"`
@@ -65,6 +66,7 @@ type SessionJSON struct {
 	PolledAt   time.Time         `json:"polled_at"`
 	Active     bool              `json:"active"`
 	GPS        GPS               `json:"gps"`
+	Findings   *Findings         `json:"findings"`
 	Modules    ModuleList        `json:"modules"`
 	Caplets    []*caplets.Caplet `json:"caplets"`
 }
@@ -95,6 +97,7 @@ func (s *Session) MarshalJSON() ([]byte, error) {
 		Lan:        s.Lan,
 		WiFi:       s.WiFi,
 		BLE:        s.BLE,
+		Bluetooth:  s.Bluetooth,
 		HID:        s.HID,
 		CAN:        s.CAN,
 		Queue:      s.Queue,
@@ -102,6 +105,7 @@ func (s *Session) MarshalJSON() ([]byte, error) {
 		PolledAt:   time.Now(),
 		Active:     s.Active,
 		GPS:        s.GPS,
+		Findings:   s.Findings,
 		Modules:    s.Modules,
 		Caplets:    caplets.List(),
 	}

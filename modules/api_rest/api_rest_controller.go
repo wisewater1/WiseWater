@@ -146,6 +146,65 @@ func (mod *RestAPI) showBLE(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (mod *RestAPI) showBluetooth(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Bluetooth)
+}
+
+func (mod *RestAPI) showBluetoothBackend(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Bluetooth.BackendStatus())
+}
+
+func (mod *RestAPI) showBluetoothBR(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	mac := strings.ToLower(params["mac"])
+
+	if mac == "" {
+		mod.toJSON(w, mod.Session.Bluetooth.BRDevices())
+	} else if dev, found := mod.Session.Bluetooth.BRDevice(mac); found {
+		mod.toJSON(w, dev)
+	} else {
+		http.Error(w, "Not Found", 404)
+	}
+}
+
+func (mod *RestAPI) showBluetoothLE(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Bluetooth.LEDevices())
+}
+
+func (mod *RestAPI) showBluetoothGATT(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	mac := strings.ToLower(params["mac"])
+
+	if profile, found := mod.Session.Bluetooth.GATTProfile(mac); found {
+		mod.toJSON(w, profile)
+	} else {
+		http.Error(w, "Not Found", 404)
+	}
+}
+
+func (mod *RestAPI) showBluetoothSDP(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	mac := strings.ToLower(params["mac"])
+
+	if dev, found := mod.Session.Bluetooth.BRDevice(mac); found {
+		mod.toJSON(w, dev.SDP)
+	} else {
+		http.Error(w, "Not Found", 404)
+	}
+}
+
+func (mod *RestAPI) showBluetoothAndroid(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Bluetooth.AndroidCaptures())
+}
+
+func (mod *RestAPI) showBluetoothSniffers(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Bluetooth.Sniffers())
+}
+
+func (mod *RestAPI) showFindings(w http.ResponseWriter, r *http.Request) {
+	mod.toJSON(w, mod.Session.Findings)
+}
+
 func (mod *RestAPI) showHID(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	mac := strings.ToLower(params["mac"])
@@ -342,6 +401,9 @@ func (mod *RestAPI) sessionRoute(w http.ResponseWriter, r *http.Request) {
 	case path == "/api/session/env":
 		mod.showEnv(w, r)
 
+	case path == "/api/session/findings":
+		mod.showFindings(w, r)
+
 	case path == "/api/session/gateway":
 		mod.showGateway(w, r)
 
@@ -365,6 +427,30 @@ func (mod *RestAPI) sessionRoute(w http.ResponseWriter, r *http.Request) {
 
 	case strings.HasPrefix(path, "/api/session/ble"):
 		mod.showBLE(w, r)
+
+	case path == "/api/session/bluetooth":
+		mod.showBluetooth(w, r)
+
+	case path == "/api/session/bluetooth/backend":
+		mod.showBluetoothBackend(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/br"):
+		mod.showBluetoothBR(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/le"):
+		mod.showBluetoothLE(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/gatt"):
+		mod.showBluetoothGATT(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/sdp"):
+		mod.showBluetoothSDP(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/android"):
+		mod.showBluetoothAndroid(w, r)
+
+	case strings.HasPrefix(path, "/api/session/bluetooth/sniffers"):
+		mod.showBluetoothSniffers(w, r)
 
 	case strings.HasPrefix(path, "/api/session/hid"):
 		mod.showHID(w, r)

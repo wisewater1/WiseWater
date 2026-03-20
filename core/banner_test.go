@@ -6,8 +6,8 @@ import (
 )
 
 func TestBannerName(t *testing.T) {
-	if Name != "bettercap" {
-		t.Fatalf("expected '%s', got '%s'", "bettercap", Name)
+	if Name != "WiseWater" {
+		t.Fatalf("expected '%s', got '%s'", "WiseWater", Name)
 	}
 }
 func TestBannerWebsite(t *testing.T) {

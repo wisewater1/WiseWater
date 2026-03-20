@@ -74,8 +74,8 @@ func TestVersionString(t *testing.T) {
 	arch := "amd64"
 	goVersion := "go1.19"
 
-	expected := "bettercap v2.32.0 (built for darwin amd64 with go1.19)"
-	result := formatVersion("bettercap", version, os, arch, goVersion)
+	expected := "WiseWater v2.32.0 (built for darwin amd64 with go1.19)"
+	result := formatVersion("WiseWater", version, os, arch, goVersion)
 
 	if result != expected {
 		t.Errorf("formatVersion() = %v, want %v", result, expected)

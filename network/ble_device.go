@@ -78,6 +78,10 @@ func (d *BLEDevice) Name() string {
 	return name
 }
 
+func (d *BLEDevice) ID() string {
+	return d.Device.ID()
+}
+
 func (d *BLEDevice) ToJSON() BLEDeviceJSON {
 	return BLEDeviceJSON{
 		LastSeen:    d.LastSeen,

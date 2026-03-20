@@ -280,6 +280,31 @@ func (s *Session) includeHandler(args []string, sess *Session) error {
 	return s.RunCaplet(args[0])
 }
 
+func (s *Session) wiseWaterUIHandler(args []string, sess *Session) error {
+	turnOff := len(args) == 1 && str.Trim(strings.ToLower(args[0])) == "off"
+
+	if turnOff {
+		if err := s.Run("ui off"); err != nil && !strings.Contains(err.Error(), "not running") {
+			return err
+		}
+		if err := s.Run("api.rest off"); err != nil && !strings.Contains(err.Error(), "not running") {
+			return err
+		}
+		s.Events.Printf("WiseWater local UI stopped.\n")
+		return nil
+	}
+
+	if err := s.Run("api.rest on"); err != nil && !strings.Contains(err.Error(), "already running") {
+		return err
+	}
+	if err := s.Run("ui on"); err != nil && !strings.Contains(err.Error(), "already running") {
+		return err
+	}
+
+	s.Events.Printf("WiseWater local UI available at http://127.0.0.1:8080\n")
+	return nil
+}
+
 func (s *Session) shHandler(args []string, sess *Session) error {
 	out, err := core.Shell(args[0])
 	if err == nil {
@@ -434,6 +459,13 @@ func (s *Session) registerCoreHandlers() {
 			files, _ := filepath.Glob(prefix + "*")
 			return files
 		})))
+
+	s.addHandler(NewCommandHandler("wisewater-ui [off]",
+		"^wisewater-ui(?:\\s+(off))?$",
+		"Start the local WiseWater web UI on 127.0.0.1:8080, or stop it with 'wisewater-ui off'.",
+		s.wiseWaterUIHandler),
+		readline.PcItem("wisewater-ui",
+			readline.PcItem("off")))
 
 	s.addHandler(NewCommandHandler("! COMMAND",
 		"^!\\s*(.+)$",

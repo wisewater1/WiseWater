@@ -1,0 +1,100 @@
+<div class="container-fluid findings-page">
+  <div class="row">
+    <div class="col-12">
+      <div class="card bg-dark text-light shadow-sm filter-card">
+        <div class="card-body">
+          <div class="btn-toolbar mb-3">
+            <button class="btn btn-sm btn-warning mr-2 mb-2" (click)="run('wifi.audit on')">
+              <i class="fas fa-wifi"></i> Run WiFi Audit
+            </button>
+            <button class="btn btn-sm btn-warning mr-2 mb-2" (click)="run('ble.audit on')">
+              <i class="fab fa-bluetooth-b"></i> Run BLE Audit
+            </button>
+            <button class="btn btn-sm btn-secondary mr-2 mb-2" (click)="run('wifi.audit clear')">
+              <i class="fas fa-eraser"></i> Clear WiFi
+            </button>
+            <button class="btn btn-sm btn-secondary mb-2" (click)="run('ble.audit clear')">
+              <i class="fas fa-eraser"></i> Clear BLE
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <label>Severity</label>
+              <select class="form-control form-control-sm" [(ngModel)]="severity">
+                <option value="all">All</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label>Source</label>
+              <select class="form-control form-control-sm" [(ngModel)]="source">
+                <option value="all">All</option>
+                <option value="wifi">WiFi</option>
+                <option value="ble">BLE</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="geotaggedOnly" [(ngModel)]="geotaggedOnly">
+                <label class="form-check-label" for="geotaggedOnly">
+                  Geotagged only
+                </label>
+              </div>
+            </div>
+            <div class="col-md-3 d-flex align-items-end justify-content-md-end text-muted">
+              {{ filteredFindings().length }} visible findings
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-3">
+    <div class="col-12">
+      <table class="table table-dark table-sm table-striped">
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Source</th>
+            <th>Subject</th>
+            <th>Kind</th>
+            <th>Summary</th>
+            <th>Location</th>
+            <th>Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let finding of filteredFindings()">
+            <td>
+              <span class="badge"
+                [class.badge-danger]="finding.severity === 'high'"
+                [class.badge-warning]="finding.severity === 'medium'"
+                [class.badge-secondary]="finding.severity === 'low'">
+                {{ finding.severity }}
+              </span>
+            </td>
+            <td>{{ finding.source }}</td>
+            <td>{{ finding.subject }}</td>
+            <td>{{ finding.kind }}</td>
+            <td>
+              <div>{{ finding.summary }}</div>
+              <div class="text-muted details" *ngIf="finding.details">{{ finding.details }}</div>
+            </td>
+            <td>
+              <span *ngIf="finding.location">{{ finding.location.latitude }}, {{ finding.location.longitude }}</span>
+              <span *ngIf="!finding.location" class="text-muted">-</span>
+            </td>
+            <td>{{ finding.count }}</td>
+          </tr>
+          <tr *ngIf="filteredFindings().length === 0">
+            <td colspan="7" class="text-muted">No findings match the current filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
